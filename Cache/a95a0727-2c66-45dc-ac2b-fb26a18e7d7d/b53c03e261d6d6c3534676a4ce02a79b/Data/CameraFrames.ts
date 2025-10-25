@@ -1,0 +1,154 @@
+@component
+export class ContinuousCameraFrameExample extends BaseScriptComponent {
+  private internetModule: InternetModule = require("LensStudio:InternetModule");
+  private cameraModule: CameraModule = require('LensStudio:CameraModule');
+  private serverUrl = "http://18.119.97.137:5000/analyze";
+
+  @input
+  @hint('The image in the scene that will be showing the captured frame.')
+  uiImage?: Image;
+
+  @input
+  @hint('Prompt to search for in the frames')
+  searchPrompt: string = "person smiling";
+
+  private cameraRequest!: CameraModule.CameraRequest;
+  private cameraTexture!: Texture;
+  private cameraTextureProvider!: CameraTextureProvider;
+  
+  // Frame collection
+  private frameBuffer: string[] = [];
+  private readonly TARGET_FRAMES = 900; // 30 seconds at 30fps
+  private readonly FPS = 30;
+  private isCollecting = false;
+  private frameCount = 0;
+
+  onAwake(): void {
+    print('=== CameraFrames Component Initialized ===');
+    this.createEvent('OnStartEvent').bind(() => {
+      print('OnStartEvent triggered - Setting up camera');
+      this.setupCamera();
+    });
+    
+    // Create event for preview activation
+    this.createEvent('OnPreviewActivated').bind(() => {
+      print('🎬 Preview activated - Starting frame collection');
+      this.startCollectingFrames();
+    });
+  }
+
+  private setupCamera(): void {
+    print('--- Setting up camera for frame capture ---');
+    
+    this.cameraRequest = CameraModule.createCameraRequest();
+    this.cameraRequest.cameraId = CameraModule.CameraId.Default_Color;
+
+    this.cameraTexture = this.cameraModule.requestCamera(this.cameraRequest);
+    this.cameraTextureProvider = this.cameraTexture.control as CameraTextureProvider;
+
+    print('Camera setup complete. Waiting for preview activation...');
+    print('💡 Use the OnPreviewActivated event to start frame collection');
+  }
+
+  private startCollectingFrames(): void {
+    this.isCollecting = true;
+    this.frameBuffer = [];
+    this.frameCount = 0;
+    
+    print(`📸 Starting to collect ${this.TARGET_FRAMES} frames (${this.TARGET_FRAMES / this.FPS} seconds at ${this.FPS}fps)`);
+
+    this.cameraTextureProvider.onNewFrame.add((cameraFrame) => {
+      if (!this.isCollecting) return;
+
+      // Display frame in UI if available
+      if (this.uiImage) {
+        this.uiImage.mainPass.baseTex = this.cameraTexture;
+      }
+
+      // Encode and collect frame
+      this.encodeAndCollectFrame(this.cameraTexture);
+    });
+  }
+
+  private encodeAndCollectFrame(texture: Texture): void {
+    if (this.frameBuffer.length >= this.TARGET_FRAMES) {
+      if (this.isCollecting) {
+        this.isCollecting = false;
+        print(`✓ Collected ${this.frameBuffer.length} frames. Sending to server...`);
+        this.sendFramesToServer();
+      }
+      return;
+    }
+
+    Base64.encodeTextureAsync(
+      texture,
+      (base64String) => {
+        this.frameBuffer.push(base64String);
+        this.frameCount++;
+        
+        // Log progress every 30 frames (every second at 30fps)
+        if (this.frameCount % 30 === 0) {
+          print(`📊 Progress: ${this.frameCount}/${this.TARGET_FRAMES} frames collected (${Math.round(this.frameCount / this.TARGET_FRAMES * 100)}%)`);
+        }
+      },
+      () => {
+        print('⚠ Frame encoding failed - continuing...');
+      },
+      CompressionQuality.HighQuality,
+      EncodingType.Jpg
+    );
+  }
+
+  private sendFramesToServer(): void {
+    print('--- Preparing to send frames to server ---');
+    
+    const requestData = {
+      frames: this.frameBuffer,
+      prompt: this.searchPrompt,
+      fps: this.FPS
+    };
+
+    print(`📦 Request data prepared:`);
+    print(`  - Frames: ${requestData.frames.length}`);
+    print(`  - Prompt: "${requestData.prompt}"`);
+    print(`  - FPS: ${requestData.fps}`);
+    print(`Sending POST request to: ${this.serverUrl}`);
+
+    this.internetModule
+      .fetch(this.serverUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestData),
+      })
+      .then((response) => {
+        print(`Response received! Status: ${response.status}`);
+        if (response.status === 200) {
+          print('✓ Frames sent successfully to server!');
+          return response.json();
+        } else {
+          print(`⚠ Server responded with error status: ${response.status}`);
+          throw new Error(`Server error: ${response.status}`);
+        }
+      })
+      .then((data) => {
+        if (data) {
+          print('✓ Server response data: ' + JSON.stringify(data));
+          print(`🎯 Matching frames: ${JSON.stringify(data.frames)}`);
+        }
+        
+        // Start collecting next batch
+        print('\n🔄 Starting next batch collection...\n');
+        this.startCollectingFrames();
+      })
+      .catch((error) => {
+        print('✗ Failed to send frames!');
+        print('Error details: ' + error);
+        
+        // Retry after error - continue collecting
+        print('🔄 Retrying - starting next batch...\n');
+        this.startCollectingFrames();
+      });
+  }
+}

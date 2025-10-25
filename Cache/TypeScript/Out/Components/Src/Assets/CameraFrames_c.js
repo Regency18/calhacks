@@ -13,7 +13,7 @@ function checkUndefined(property, showIfData) {
     }
 }
 // @input Component.Image uiImage {"hint":"The image in the scene that will be showing the captured frame."}
-// @input Asset.InternetModule internetModule
+// @input string searchPrompt = "person smiling" {"hint":"Prompt to search for in the frames"}
 if (!global.BaseScriptComponent) {
     function BaseScriptComponent() {}
     global.BaseScriptComponent = BaseScriptComponent;
@@ -29,7 +29,7 @@ script.__initialize();
 let awakeEvent = script.createEvent("OnAwakeEvent");
 awakeEvent.bind(() => {
     checkUndefined("uiImage", []);
-    checkUndefined("internetModule", []);
+    checkUndefined("searchPrompt", []);
     if (script.onAwake) {
        script.onAwake();
     }

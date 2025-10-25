@@ -26,6 +26,7 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    searchPrompt: false
     uiImage: false
   ScriptTypesHidden:
     {}
@@ -37,8 +38,10 @@
     []
   DefaultScriptInputs:
     - uiImage: !<reference.Image> 00000000-0000-0000-0000-000000000000
+      searchPrompt: person smiling
   ScriptTypes:
     -
       {}
   InputLines:
     - '// @input Component.Image uiImage {"hint":"The image in the scene that will be showing the captured frame."}'
+    - '// @input string searchPrompt = "person smiling" {"hint":"Prompt to search for in the frames"}'
