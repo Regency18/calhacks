@@ -1,0 +1,44 @@
+- !<AssetImportMetadata/a95a0727-2c66-45dc-ac2b-fb26a18e7d7d>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> e5c39435-f5d9-4e75-913e-3f72958e8120
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> e5c39435-f5d9-4e75-913e-3f72958e8120
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> f4cb0ac1-c5dc-4a01-9de1-d37bcbe4efce
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/f4cb0ac1-c5dc-4a01-9de1-d37bcbe4efce>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  ComponentUid: 7bd802be-d8e4-4af5-b7f6-2c2596f3a69b
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    uiImage: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - uiImage: !<reference.Image> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input Component.Image uiImage {"hint":"The image in the scene that will be showing the captured frame."}'
